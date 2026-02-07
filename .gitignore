@@ -1,0 +1,43 @@
+# Claude Code session data (private)
+.claude/session-history.md
+.claude/status.json
+.claude/decisions.log
+.claude/session-index.json
+.claude/memory/
+
+# Environment and credentials
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+credentials.json
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Node
+node_modules/
+dist/
+.next/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# Playwright artifacts
+.playwright-mcp/
+screenshots/
+
+# Build artifacts
+*.zip
+*.tar.gz
