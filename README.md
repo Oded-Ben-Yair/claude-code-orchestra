@@ -1,21 +1,27 @@
-# Claude Code Orchestra v8.0
+# Claude Code Orchestra
 
-> A production-grade Claude Code environment with 24 skills, 26 hooks, 6 rules, 11 agents, and 7 MCP integrations. Battle-tested across 7 production systems over 9 months.
+> An orchestration layer for Claude Code that routes tasks to the right LLM, enforces safety rules via hooks, and keeps context across sessions. Built for my own workflow managing seven production services -- sharing it because the patterns are reusable.
 
-## What This Is
+## What This Does (30-Second Version)
 
-A complete Claude Code orchestration system built on the **Thin Router Architecture**: lightweight intent detection routes every task to the optimal combination of LLM models, tools, and validation gates.
+I open an issue like "add retry logic to the payment API." The system:
+1. **Plans** -- an architect agent scopes the work and picks the right tools
+2. **Implements** -- a code agent writes the changes using GPT-5.2 Codex
+3. **Validates** -- hooks block the commit until schema is verified, tests pass, and imports trace back to entry points
+4. **Reviews** -- a judge agent runs a hostile review looking for dead code, security issues, and missed edge cases
 
-**This isn't just a CLAUDE.md file.** It's a full development operating system:
+I can stop or override at each step. Nothing ships without my approval.
 
-| Component | Count | Purpose |
-|-----------|-------|---------|
-| Skills | 24 | Autonomous workflow templates (deploy, debug, design, review) |
-| Hooks | 26 | Pre/post validation gates enforcing 12 hard rules |
-| Rules | 6 | Domain-specific guidance (DB safety, code quality, visual validation) |
-| Agents | 11 | Specialized personas (architect, coder, judge, researcher) |
-| MCP Servers | 7 | External LLM integrations (Gemini, GPT-5, Grok, Perplexity, DeepSeek) |
-| Capabilities | 68 | Registered triggers with cost/latency metadata |
+## What's Inside
+
+| Component | What It Does |
+|-----------|-------------|
+| Skills (~24) | Workflow templates: deploy, debug, design-to-code, pipeline repair, anti-perfectionism gate |
+| Hooks (~26) | Pre/post validation: blocks SQL without schema query, blocks commits with orphan files, requires proof before "done" |
+| Rules (6) | Domain modules: DB safety, code quality, visual validation, Azure deploy, voice agent tuning |
+| Agents (11) | Specialized roles: architect, coder, judge, researcher, reasoning specialist |
+| MCP Servers (7) | LLM integrations: Gemini, GPT-5, Grok, Perplexity, DeepSeek, Playwright, LunarCrush |
+| Capabilities (68) | Task-to-tool mappings with cost and latency metadata |
 
 ## Architecture
 
@@ -195,25 +201,25 @@ Rules load on-demand based on task context:
 | `voice-agent-tuning.md` | voice, ElevenLabs, TTS | Arabic/Hebrew TTS, 3-lever humanization, SSML rules |
 | `project-config.md` | project setup, workspace | Session lifecycle, context management, FPF-Lite reasoning |
 
-## Production Stats
+## Where It's Used
 
-This system has been used across **7 production systems** for 9 months:
+In daily use across seven services I maintain -- Azure Function Apps for a trading platform (174K+ monthly executions), voice AI transcription, compliance tools, and internal utilities. The hooks and rules evolved from real incidents: a bulk file deletion that took down a function app, a SQL query against the wrong database, a deploy that passed CI but had zero working functions.
 
-- **15 Azure Function Apps** managed
-- **174,000+ function executions** monitored
-- **300+ automated tests** maintained
-- **37 project contexts** tracked
-- **148+ sessions** with cross-session memory
+Numbers from actual usage:
+- 15 Azure Function Apps managed through this system
+- 174,000+ function executions monitored monthly
+- 300+ automated tests maintained across projects
+- 148+ development sessions with cross-session memory
 
-## Design Philosophy
+## Design Notes (From an Ops Brain)
 
-1. **Thin Router**: Lightweight intent detection, heavy delegation to specialists
-2. **Hooks > Documentation**: Rules are enforced, not just documented
-3. **Capability-First Planning**: Plans reference specific tools before execution
-4. **Cross-Session Memory**: Every session builds on previous knowledge
-5. **Cost-Aware Routing**: Each capability has cost/latency metadata
-6. **Hostile Review**: `code-judge` runs adversarial audits on every major change
-7. **Human-in-the-Loop**: Generate options, human decides (Rule #12)
+The architecture choices reflect an operations background more than a CS background:
+
+1. **Fail closed, not open**: Hooks block bad actions by default. A commit with orphan files is stopped, not warned about.
+2. **Enforce, don't document**: Every rule has a corresponding hook. "Don't hardcode credentials" is a nice guideline; a pre-commit hook that greps for API keys is an actual gate.
+3. **Human-in-the-loop**: The system generates 2-3 options; I pick. No autonomous decision-making on architectural choices (Rule #12).
+4. **Explicit over magical**: Capability routing uses a JSON registry with cost/latency metadata, not hidden heuristics.
+5. **Hostile review by default**: `code-judge` runs adversarial audits looking for dead code, schema drift, and security gaps.
 
 ## Repository Structure
 
@@ -261,6 +267,17 @@ docs/
 - **How to route tasks to optimal models** -- capability registry with cost/latency metadata
 - **How to persist context across sessions** -- status.json, decisions.log, Memory MCP
 - **Real production lessons** -- every "Origin:" comment is a real incident that shaped a rule
+
+## What This Isn't
+
+- Not a framework or library -- it's a configuration system for Claude Code (skills, hooks, rules, agents)
+- Not generalized for arbitrary setups -- it reflects my specific stack (Azure, PostgreSQL, Python) and my specific paranoia (schema verification, dead code detection)
+- Not a replacement for proper CI/CD -- the hooks add local safety gates, but production deploys still go through Azure DevOps pipelines
+- The agent/skill counts evolve and may not match the README exactly at any given commit
+
+## Why Not LangGraph / CrewAI / AutoGen?
+
+Those are application frameworks for building multi-agent systems. This is a *development environment* -- it orchestrates how I write and ship code, not how end-users interact with AI. The closest analogy is a heavily customized IDE config, not a product architecture.
 
 ## Contributing
 
