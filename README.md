@@ -285,6 +285,22 @@ PRs welcome. This is a living system that evolves with new models and tools.
 
 If you add a new rule, include an "Origin:" comment explaining what production incident created it. Rules without origin stories are just opinions.
 
+## Motivation & Lessons Learned
+
+This started after I accidentally deployed a function app with an orphan file that imported a module I'd already deleted. The deploy succeeded, the health check passed, and the first real request crashed. I wrote a pre-commit hook that night to trace imports from entry points. That was hook #1. The rest grew from similar incidents.
+
+The hardest lesson was about schema drift. I wrote a SQL migration that assumed a column existed because the plan said it would. It didn't. The query silently returned empty results for two days before anyone noticed. Now every SQL operation queries `information_schema` first, no exceptions, even in dev. That rule alone has prevented more bugs than any other.
+
+What surprised me: the multi-model debate pattern (routing the same question to 6 different LLMs and synthesizing disagreements) consistently caught architectural issues that no single model flagged. The models disagree in useful ways: one catches security issues, another catches performance implications, a third spots edge cases. The disagreements are the signal.
+
+---
+
+## Skills Demonstrated
+
+Multi-agent AI orchestration, production safety hooks, schema-first SQL development, multi-model consensus patterns, session persistence, CI/CD integration (Azure DevOps), MCP Protocol integration, cost/latency-aware model routing, defensive coding practices.
+
+---
+
 ## License
 
 MIT
